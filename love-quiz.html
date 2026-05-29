@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今晚，你想被溫柔對待，還是徹底佔有？</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0810;
+    --surface: #13101c;
+    --card: #1a1626;
+    --border: rgba(180,140,200,0.15);
+    --border-hover: rgba(180,140,200,0.35);
+    --accent: #c9a0dc;
+    --accent2: #e8c4f0;
+    --gold: #d4a96a;
+    --text: #f0eaf5;
+    --muted: #9c8fab;
+    --faint: #5a4d66;
+    --pill-bg: rgba(180,120,210,0.12);
+    --selected-bg: rgba(180,120,210,0.18);
+    --selected-border: rgba(200,150,230,0.6);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .noise {
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 200px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb1 { width: 400px; height: 400px; background: rgba(140,80,180,0.12); top: -100px; right: -100px; }
+  .orb2 { width: 300px; height: 300px; background: rgba(100,60,160,0.1); bottom: 100px; left: -80px; }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* INTRO */
+  #intro {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 0;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    opacity: 0.9;
+  }
+
+  h1 {
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 300;
+    font-size: clamp(28px, 5vw, 44px);
+    line-height: 1.35;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    margin-bottom: 36px;
+    font-weight: 300;
+  }
+
+  .divider {
+    width: 40px;
+    height: 1px;
+    background: var(--border-hover);
+    margin-bottom: 32px;
+  }
+
+  .description {
+    font-size: 15px;
+    line-height: 2;
+    color: var(--muted);
+    margin-bottom: 48px;
+    font-weight: 300;
+  }
+
+  .description p { margin-bottom: 12px; }
+  .description p:last-child { margin-bottom: 0; }
+
+  .start-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 32px;
+    background: transparent;
+    border: 1px solid var(--border-hover);
+    border-radius: 40px;
+    color: var(--accent2);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .start-btn:hover {
+    background: rgba(180,120,210,0.1);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .start-btn svg { transition: transform 0.3s; }
+  .start-btn:hover svg { transform: translateX(4px); }
+
+  /* QUIZ */
+  #quiz { display: none; padding: 60px 0; }
+
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 2px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--faint), var(--accent));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .progress-label {
+    font-size: 12px;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+
+  .question-block { animation: fadeUp 0.5s ease both; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-num {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--faint);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .q-text {
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 400;
+    font-size: clamp(17px, 2.5vw, 21px);
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 36px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 12px; }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .option:hover {
+    border-color: var(--border-hover);
+    background: rgba(30,22,42,0.9);
+  }
+
+  .option.selected {
+    border-color: var(--selected-border);
+    background: var(--selected-bg);
+  }
+
+  .opt-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border-hover);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--faint);
+    flex-shrink: 0;
+    transition: all 0.25s;
+    margin-top: 1px;
+  }
+
+  .option.selected .opt-letter {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #1a0f2e;
+  }
+
+  .opt-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--muted);
+    transition: color 0.25s;
+    font-weight: 500;
+  }
+
+  .option.selected .opt-text { color: var(--text); }
+  .option:hover .opt-text { color: var(--text); }
+
+  .next-btn {
+    margin-top: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 28px;
+    background: transparent;
+    border: 1px solid var(--border-hover);
+    border-radius: 40px;
+    color: var(--muted);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.3s;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .next-btn.active {
+    opacity: 1;
+    pointer-events: all;
+    color: var(--accent2);
+    border-color: var(--accent);
+  }
+
+  .next-btn.active:hover {
+    background: rgba(180,120,210,0.12);
+    color: var(--text);
+  }
+
+  /* RESULT */
+  #result { display: none; padding: 60px 0; animation: fadeUp 0.6s ease both; }
+
+  .result-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .result-type {
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 500;
+    font-size: clamp(26px, 4vw, 38px);
+    color: var(--accent2);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .result-desc {
+    font-size: 15px;
+    line-height: 2;
+    color: var(--muted);
+    margin: 24px 0 36px;
+    font-weight: 500;
+  }
+
+  .keywords-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 48px;
+  }
+
+  .keyword {
+    padding: 6px 16px;
+    background: var(--pill-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  .result-divider {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    margin-bottom: 36px;
+  }
+
+  .retry-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 28px;
+    background: transparent;
+    border: 1px solid var(--border-hover);
+    border-radius: 40px;
+    color: var(--muted);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 0.05em;
+  }
+
+  .retry-btn:hover {
+    background: rgba(180,120,210,0.1);
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="glow-orb orb1"></div>
+<div class="glow-orb orb2"></div>
+
+<div class="container">
+
+  <!-- INTRO -->
+  <section id="intro">
+    <p class="eyebrow">親密關係測驗</p>
+    <h1>今晚，你想被<em>溫柔對待</em>，<br>還是徹底<em>佔有</em>？</h1>
+    <p class="subtitle">測出你在親密關係中的隱藏偏好</p>
+    <div class="divider"></div>
+    <div class="description">
+      <p>有些人沉迷於低聲安撫與輕柔靠近，</p>
+      <p>也有人偏愛那種被強勢注視、一步步逼近的失控感。</p>
+      <p>當夜晚降臨，你藏起來的渴望，<br>其實比白天的你誠實得多。</p>
+      <p>這一次，測出你在親密關係中最真實的慾望傾向。<br>你究竟會因為溫柔淪陷，還是對佔有感上癮？</p>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">
+      開始測驗
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
+      <span class="progress-label" id="progress-label">1 / 10</span>
+    </div>
+    <div class="question-block" id="question-block"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result">
+    <p class="result-eyebrow">你的測驗結果</p>
+    <div class="result-type" id="result-type"></div>
+    <div class="result-divider"></div>
+    <div class="result-desc" id="result-desc"></div>
+    <div class="keywords-wrap" id="result-keywords"></div>
+    <button class="retry-btn" onclick="resetQuiz()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M2 7a5 5 0 1 0 1-3M2 2v3h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      再測一次
+    </button>
+  </section>
+
+</div>
+
+<script>
+const RESULTS = {
+  A: {
+    type: '危險挑逗型',
+    desc: '你喜歡那種介於危險與曖昧之間的拉扯感。越是被逼近、被試探、被挑釁，你越容易心跳失控。你其實很享受對方帶著壞笑一步步拆穿你的防線。比起平淡溫柔，你更容易沉迷於那種「明知道不妙卻停不下來」的刺激。',
+    keywords: ['拉扯感','強烈眼神交流','被逼近','佔有慾','微失控氛圍']
+  },
+  B: {
+    type: '感官沉浸型',
+    desc: '你不是容易被直接點燃的人，但一旦氣氛對了，你會徹底沉進去。你很在意聲音、呼吸、觸碰與靠近時的溫度。那些慢慢升溫的小細節，比直球進攻更容易讓你上癮。你享受的是「被感覺包圍」的親密感。',
+    keywords: ['耳語低聲','指尖觸碰','蒙眼感','氛圍感','慢熱升溫']
+  },
+  C: {
+    type: '強勢掌控型',
+    desc: '你其實很容易被有主導感的人吸引。當對方態度夠堅定、夠強勢，你反而會不自覺放下平常的逞強。你喜歡被掌握節奏、被一步步引導的感覺。越是帶點命令感與壓迫感，你越容易沉迷其中。',
+    keywords: ['被主導','壓迫感','強勢靠近','命令語氣','被控制節奏']
+  },
+  D: {
+    type: '依戀沉溺型',
+    desc: '你渴望的其實不是刺激，而是那種被偏愛、被牢牢抱住的感覺。你很容易因為一點溫柔、一句低聲安撫就徹底淪陷。對你來說，真正讓人上癮的，是「被需要」與「被珍惜」的安全感。',
+    keywords: ['抱緊','摸頭安撫','被哄','貼近感','情緒依賴']
+  }
+};
+
+const QUESTIONS = [
+  {
+    q: '深夜裡，對方突然傳來一句「你睡了嗎」，你的第一反應是？',
+    opts: [
+      { letter:'A', text:'心跳一下，但故意等幾分鐘才回', score:'A' },
+      { letter:'B', text:'盯著畫面，不知道該說什麼好', score:'B' },
+      { letter:'C', text:'立刻回，還多打了幾個字', score:'D' },
+      { letter:'D', text:'直接已讀，等對方繼續說', score:'C' }
+    ]
+  },
+  {
+    q: '你最無法抗拒的靠近方式是？',
+    opts: [
+      { letter:'A', text:'對方突然壓低聲音，湊近耳邊說話', score:'B' },
+      { letter:'B', text:'對方一直盯著你，眼神沒有要移開的意思', score:'A' },
+      { letter:'C', text:'對方直接握住你的手，不問你願不願意', score:'C' },
+      { letter:'D', text:'對方輕輕摸了一下你的頭，什麼都沒說', score:'D' }
+    ]
+  },
+  {
+    q: '如果今晚只能選一種氛圍，你會選？',
+    opts: [
+      { letter:'A', text:'燈光很暗，音樂很輕，空氣裡有一點曖昧', score:'B' },
+      { letter:'B', text:'對方態度強勢，整個節奏都被他掌控', score:'C' },
+      { letter:'C', text:'很安靜，兩個人靠得很近，呼吸都聽得見', score:'B' },
+      { letter:'D', text:'有一點危險，有一點不確定，但停不下來', score:'A' }
+    ]
+  },
+  {
+    q: '對方說了一句讓你最難忘記的話，會是？',
+    opts: [
+      { letter:'A', text:'「你今天很不乖。」', score:'A' },
+      { letter:'B', text:'「我不會讓你跑掉的。」', score:'C' },
+      { letter:'C', text:'「我只想抱著你，什麼都不做。」', score:'D' },
+      { letter:'D', text:'「你有沒有發現，你看我的眼神出賣你了。」', score:'A' }
+    ]
+  },
+  {
+    q: '你在關係裡最容易被哪種細節打中？',
+    opts: [
+      { letter:'A', text:'對方記得你說過的小事，然後默默做了', score:'D' },
+      { letter:'B', text:'對方在人群中只看你一個人', score:'A' },
+      { letter:'C', text:'對方用命令的語氣說「過來」', score:'C' },
+      { letter:'D', text:'對方在你快要逃開的時候，把你拉回來', score:'A' }
+    ]
+  },
+  {
+    q: '你平常給人的感覺，跟私底下的你差在哪裡？',
+    opts: [
+      { letter:'A', text:'表面冷靜自持，其實很容易因為一點溫柔就崩掉', score:'D' },
+      { letter:'B', text:'表面理性克制，其實對刺激和禁忌很好奇', score:'A' },
+      { letter:'C', text:'表面強硬獨立，其實很想被人牢牢抱住', score:'D' },
+      { letter:'D', text:'表面隨和好說話，其實喜歡被人強勢對待', score:'C' }
+    ]
+  },
+  {
+    q: '如果用一個畫面形容你想要的親密感，會是？',
+    opts: [
+      { letter:'A', text:'對方把你抵在牆上，低頭看著你，沉默幾秒', score:'C' },
+      { letter:'B', text:'房間很暗，對方輕輕蒙住你的眼睛', score:'B' },
+      { letter:'C', text:'對方從背後抱住你，什麼都沒說，就是不放', score:'D' },
+      { letter:'D', text:'深夜裡兩個人面對面坐著，一直聊到天亮', score:'B' }
+    ]
+  },
+  {
+    q: '你最容易在哪個瞬間「失守」？',
+    opts: [
+      { letter:'A', text:'對方突然沉默，然後直接靠過來', score:'A' },
+      { letter:'B', text:'對方用很低的聲音叫你的名字', score:'B' },
+      { letter:'C', text:'對方說「你現在沒有資格拒絕我」', score:'C' },
+      { letter:'D', text:'對方哄你，語氣軟得讓你招架不住', score:'D' }
+    ]
+  },
+  {
+    q: '你心裡其實一直有一個沒說出口的渴望，是？',
+    opts: [
+      { letter:'A', text:'想被人完全看穿，然後還是選擇留下來', score:'A' },
+      { letter:'B', text:'想體驗一次完全交出主導權的感覺', score:'C' },
+      { letter:'C', text:'想在最親密的時候感覺自己是對方唯一重要的人', score:'D' },
+      { letter:'D', text:'想和某個人做一件平常絕對不會做的事', score:'B' }
+    ]
+  },
+  {
+    q: '測驗快結束了，你現在的狀態是？',
+    opts: [
+      { letter:'A', text:'有點心跳加速，但臉上裝作很平靜', score:'A' },
+      { letter:'B', text:'已經開始想像某個特定的人了', score:'B' },
+      { letter:'C', text:'覺得自己被看穿了一點，有點不自在', score:'C' },
+      { letter:'D', text:'想立刻把這個測驗傳給某個人', score:'D' }
+    ]
+  }
+];
+
+let current = 0;
+let scores = { A:0, B:0, C:0, D:0 };
+let answered = false;
+
+function startQuiz() {
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = QUESTIONS[current];
+  const block = document.getElementById('question-block');
+
+  const pct = ((current) / QUESTIONS.length) * 100;
+  document.getElementById('progress-fill').style.width = Math.max(pct, 4) + '%';
+  document.getElementById('progress-label').textContent = (current+1) + ' / ' + QUESTIONS.length;
+
+  block.innerHTML = `
+    <p class="q-num">Q ${String(current+1).padStart(2,'0')}</p>
+    <p class="q-text">${q.q}</p>
+    <div class="options" id="options-list">
+      ${q.opts.map((o,i) => `
+        <div class="option" data-score="${o.score}" onclick="selectOption(this)">
+          <div class="opt-letter">${o.letter}</div>
+          <div class="opt-text">${o.text}</div>
+        </div>
+      `).join('')}
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">
+      ${current < QUESTIONS.length - 1 ? '下一題' : '看結果'}
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  `;
+  block.style.animation = 'none';
+  block.offsetHeight;
+  block.style.animation = 'fadeUp 0.45s ease both';
+}
+
+function selectOption(el) {
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('next-btn').classList.add('active');
+  answered = true;
+}
+
+function nextQuestion() {
+  if (!answered) return;
+  const selected = document.querySelector('.option.selected');
+  if (!selected) return;
+  scores[selected.dataset.score]++;
+  current++;
+  if (current >= QUESTIONS.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz').style.display = 'none';
+  const resultEl = document.getElementById('result');
+  resultEl.style.display = 'block';
+
+  const top = Object.entries(scores).sort((a,b) => b[1]-a[1])[0][0];
+  const r = RESULTS[top];
+
+  document.getElementById('result-type').textContent = r.type;
+  document.getElementById('result-desc').innerHTML = r.desc.split('。').filter(Boolean).map(s => `<p>${s}。</p>`).join('');
+  document.getElementById('result-keywords').innerHTML = r.keywords.map(k => `<span class="keyword">${k}</span>`).join('');
+}
+
+function resetQuiz() {
+  current = 0;
+  scores = { A:0, B:0, C:0, D:0 };
+  answered = false;
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  renderQuestion();
+}
+</script>
+</body>
+</html>
